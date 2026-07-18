@@ -1,3 +1,23 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-group(root) {
+  animation-timing-function: var(--expo-out);
+}
+
+::view-transition-new(root) {
+  clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  animation: scale 1.5s;
+  animation-fill-mode: both;
+}
+
+@keyframes scale {
+  to {
+    clip-path: polygon(0 0, 200vmax 0, 0 200vmax, 0 0);
+  }
+}

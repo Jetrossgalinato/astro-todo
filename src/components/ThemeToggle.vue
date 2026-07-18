@@ -34,8 +34,15 @@ function setTheme(theme: string) {
 }
 
 function toggle() {
-  const isDark = document.documentElement.classList.contains("dark");
-  setTheme(isDark ? "light" : "dark");
+  const switchTheme = () => {
+    const isDark = document.documentElement.classList.contains("dark");
+    setTheme(isDark ? "light" : "dark");
+  };
+  if (!document.startViewTransition) {
+    switchTheme();
+  } else {
+    document.startViewTransition(switchTheme);
+  }
 }
 
 onMounted(() => {
