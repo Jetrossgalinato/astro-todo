@@ -1,30 +1,116 @@
-<script setup>
-import { ref, onMounted } from 'vue'
+<script setup lang="ts">
+import { onMounted } from "vue";
 
-const isDark = ref(false)
+interface Props {
+  duration?: number;
+  type?: "button" | "submit" | "reset";
+  title?: string;
+  ariaLabel?: string;
+}
 
-onMounted(() => {
-  isDark.value = document.documentElement.classList.contains('dark')
-})
+const props = withDefaults(defineProps<Props>(), {
+  duration: 500,
+  type: "button",
+  title: "Toggle theme",
+  ariaLabel: "Toggle theme",
+});
+
+function getTheme(): string | null {
+  if (typeof localStorage !== "undefined") {
+    return localStorage.getItem("theme");
+  }
+  return null;
+}
+
+function setTheme(theme: string) {
+  if (typeof localStorage !== "undefined") {
+    localStorage.setItem("theme", theme);
+  }
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}
 
 function toggle() {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark')
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  const isDark = document.documentElement.classList.contains("dark");
+  setTheme(isDark ? "light" : "dark");
 }
+
+onMounted(() => {
+  const stored = getTheme();
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  if (stored) {
+    setTheme(stored);
+  } else if (prefersDark) {
+    setTheme("dark");
+  }
+});
 </script>
 
 <template>
   <button
+    :type="props.type"
+    :title="props.title"
+    :aria-label="props.ariaLabel"
+    class="text-2xl dark:text-white"
     @click="toggle"
-    aria-label="Toggle dark mode"
-    class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
   >
-    <svg v-if="isDark" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
-    </svg>
-    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" viewBox="0 0 20 20" fill="currentColor">
-      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+    <svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      :stroke-width="'2'"
+      :stroke="'currentColor'"
+      :fill="'currentColor'"
+      :stroke-linecap="'round'"
+      :style="{ '--toggles-lightbulb--duration': `${props.duration}ms` }"
+    >
+      <path
+        :stroke-width="1"
+        :d="'M9.4 9.9c1.8-1.8 4.1-2.7 6.6-2.7 5.1 0 9.3 4.2 9.3 9.3 0 2.3-.8 4.4-2.3 6.1-.7.8-2 2.8-2.5 4.4 0 .2-.2.4-.5.4-.2 0-.4-.2-.4-.5v-.1c.5-1.8 2-3.9 2.7-4.8 1.4-1.5 2.1-3.5 2.1-5.6 0-4.7-3.7-8.5-8.4-8.5-2.3 0-4.4.9-5.9 2.5-1.6 1.6-2.5 3.7-2.5 6 0 2.1.7 4 2.1 5.6.8.9 2.2 2.9 2.7 4.9 0 .2-.1.5-.4.5h-.1c-.2 0-.4-.1-.4-.4-.5-1.7-1.8-3.7-2.5-4.5-1.5-1.7-2.3-3.9-2.3-6.1 0-2.3 1-4.7 2.7-6.5z'"
+      />
+      <path :d="'M19.8 27.5h-7.6'" />
+      <path :d="'M19.8 29.2h-7.6'" />
+      <path :d="'M19.8 30.9h-7.6'" />
+      <path
+        :pathLength="1"
+        :fill="'none'"
+        :d="'M14.6 27.1c0-3.4 0-6.8-.1-10.2-.2-1-1.1-1.7-2-1.7-1.2-.1-2.3 1-2.2 2.3.1 1 .9 1.9 2.1 2h7.2c1.1-.1 2-1 2.1-2 .1-1.2-1-2.3-2.2-2.3-.9 0-1.7.7-2 1.7 0 3.4 0 6.8-.1 10.2'"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
+      <path
+        :d="'M16 5V1.3'"
+        :pathLength="1"
+        :stroke-width="1.5"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
+      <path
+        :d="'M27.5 15.8h3.9'"
+        :pathLength="1"
+        :stroke-width="1.5"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
+      <path
+        :d="'M23.6 7.9 26.3 5.4'"
+        :pathLength="1"
+        :stroke-width="1.5"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
+      <path
+        :d="'M8.4 7.9 5.7 5.4'"
+        :pathLength="1"
+        :stroke-width="1.5"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
+      <path
+        :d="'M4.5 15.8H.6'"
+        :pathLength="1"
+        :stroke-width="1.5"
+        :class="'[stroke-dasharray:1.1] transition-[stroke-dashoffset,opacity] duration-(--toggles-lightbulb--duration) [stroke-dashoffset:0] opacity-100 dark:[stroke-dashoffset:1] dark:opacity-0'"
+      />
     </svg>
   </button>
 </template>
