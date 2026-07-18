@@ -1,22 +1,33 @@
-## Development
+## Commands
 
-When starting the dev server, use background mode:
-
+```sh
+pnpm dev              # dev server (port 4321)
+pnpm build            # build to dist/
+pnpm preview          # preview production build
+pnpm astro            # astro CLI passthrough
+astro dev --background  # headless dev server
+astro dev stop|status|logs  # manage background server
 ```
-astro dev --background
-```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+## Style
 
-## Documentation
+- **Tailwind v4** via `@tailwindcss/vite` plugin. No PostCSS config.
+- Dark mode: `.dark` class on `<html>`. Toggled via localStorage `theme` key.
+- Dark variant: `@custom-variant dark (&:where(.dark, .dark *))`.
 
-Full documentation: https://docs.astro.build
+## Import paths
 
-Consult these guides before working on related tasks:
+`@/*` maps to `src/*` (tsconfig path alias).
 
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+## Components
+
+Vue components in `src/components/*.vue`. Astro components in `src/**/*.astro`.
+
+## Package manager
+
+pnpm 11. `packageManager` field in `package.json`. Do not use npm.
+
+## Notes
+
+- No test, lint, or typecheck scripts configured.
+- `CLAUDE.md` stale copy of old AGENTS.md — ignore it.

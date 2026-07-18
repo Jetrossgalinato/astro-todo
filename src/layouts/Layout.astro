@@ -1,3 +1,7 @@
+---
+import Navbar from "@/components/Navbar.vue";
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -29,7 +33,10 @@
     </script>
   </head>
   <body>
-    <slot />
+    <Navbar client:load />
+    <main class="pt-16">
+      <slot />
+    </main>
   </body>
 </html>
 
